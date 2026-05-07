@@ -20,6 +20,11 @@ class Item:
         if self.sell_in < 0:
             self.quality = max(MIN_QUALITY, self.quality - 1)
 
+    def __eq__(self, other):
+        if not isinstance(other, Item):
+            return NotImplemented
+        return self.name == other.name and self.sell_in == other.sell_in and self.quality == other.quality
+
     def __repr__(self):
         return "%s, %s, %s" % (self.name, self.sell_in, self.quality)
 
