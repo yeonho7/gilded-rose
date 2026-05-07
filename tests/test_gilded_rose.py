@@ -1,5 +1,6 @@
 from items import Item, AgedBrie, BackstagePasses, Sulfuras
 from gilded_rose import GildedRose
+from conftest import updated
 
 
 class TestGildedRose:
@@ -25,13 +26,7 @@ class TestGildedRose:
 
     def test_multiple_days_simulation(self):
         # 콘서트가 3일 후인 패스: +3씩 증가 후 콘서트 당일에 0
-        passes = BackstagePasses(3, 30)
-        gr = GildedRose([passes])
-        gr.update_quality()  # sell_in=2, quality=33
-        gr.update_quality()  # sell_in=1, quality=36
-        gr.update_quality()  # sell_in=0, quality=39
-        gr.update_quality()  # sell_in=-1, quality=0 (콘서트 종료)
-        assert passes == BackstagePasses(-1, 0)
+        assert updated(BackstagePasses(3, 30), 4) == BackstagePasses(-1, 0)
 
     def test_multiple_items_of_same_type_updated_independently(self):
         a = Item("Sword", 5, 20)
@@ -41,18 +36,9 @@ class TestGildedRose:
         assert b == Item("Shield", 2, 9)
 
     def test_multiple_updates_normal_item_degrades_correctly(self):
-        item = Item("Normal", 2, 10)
-        gr = GildedRose([item])
-        gr.update_quality()  # sell_in=1, quality=9
-        gr.update_quality()  # sell_in=0, quality=8
-        gr.update_quality()  # sell_in=-1, quality=6 (두 배 감소 시작)
-        gr.update_quality()  # sell_in=-2, quality=4
-        assert item == Item("Normal", -2, 4)
+        # sell_in 경계를 지나며 4일간 두 배 감소로 전환되는지 확인
+        assert updated(Item("Normal", 2, 10), 4) == Item("Normal", -2, 4)
 
     def test_multiple_updates_aged_brie_increases_then_doubles(self):
-        item = AgedBrie(1, 20)
-        gr = GildedRose([item])
-        gr.update_quality()  # sell_in=0, quality=21
-        gr.update_quality()  # sell_in=-1, quality=23 (두 배 증가 시작)
-        gr.update_quality()  # sell_in=-2, quality=25
-        assert item == AgedBrie(-2, 25)
+        # sell_in 경계를 지나며 3일간 두 배 증가로 전환되는지 확인
+        assert updated(AgedBrie(1, 20), 3) == AgedBrie(-2, 25)
