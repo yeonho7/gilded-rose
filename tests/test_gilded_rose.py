@@ -1,6 +1,7 @@
 from items import Item, AgedBrie, BackstagePasses, Sulfuras
 from gilded_rose import GildedRose
 from conftest import updated
+from constants import MIN_QUALITY
 
 
 class TestGildedRose:
@@ -26,7 +27,7 @@ class TestGildedRose:
 
     def test_multiple_days_simulation(self):
         # 콘서트가 3일 후인 패스: +3씩 증가 후 콘서트 당일에 0
-        assert updated(BackstagePasses(3, 30), 4) == BackstagePasses(-1, 0)
+        assert updated(BackstagePasses(3, 30), 4) == BackstagePasses(-1, MIN_QUALITY)
 
     def test_multiple_items_of_same_type_updated_independently(self):
         a = Item("Sword", 5, 20)
