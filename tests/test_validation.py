@@ -58,7 +58,7 @@ class TestSulfurasValidation:
         item = Sulfuras(10, 80)
         assert item.quality == 80
 
-    def test_quality_above_50_is_valid(self):
+    def test_quality_above_max_is_valid(self):
         # Sulfuras는 MAX_QUALITY 상한 없음
         item = Sulfuras(10, 51)
         assert item.quality == 51
