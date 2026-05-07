@@ -1,5 +1,4 @@
-MAX_QUALITY = 50
-MIN_QUALITY = 0
+from constants import MAX_QUALITY, MIN_QUALITY
 
 
 class Item:

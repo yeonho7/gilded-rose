@@ -1,5 +1,6 @@
 import pytest
 from items import Item, AgedBrie, BackstagePasses, Sulfuras
+from constants import MAX_QUALITY, MIN_QUALITY
 
 
 class TestItemValidation:
@@ -7,9 +8,9 @@ class TestItemValidation:
         with pytest.raises(ValueError, match="quality cannot be negative"):
             Item("Normal", 5, -1)
 
-    def test_quality_exceeding_50_raises(self):
-        with pytest.raises(ValueError, match="quality cannot exceed 50"):
-            Item("Normal", 5, 51)
+    def test_quality_exceeding_max_raises(self):
+        with pytest.raises(ValueError, match=f"quality cannot exceed {MAX_QUALITY}"):
+            Item("Normal", 5, MAX_QUALITY + 1)
 
     def test_empty_name_raises(self):
         with pytest.raises(ValueError, match="name must not be empty"):
@@ -19,13 +20,13 @@ class TestItemValidation:
         with pytest.raises(ValueError, match="name must not be empty"):
             Item(None, 5, 10)
 
-    def test_boundary_quality_0_is_valid(self):
-        item = Item("Normal", 5, 0)
-        assert item.quality == 0
+    def test_boundary_quality_min_is_valid(self):
+        item = Item("Normal", 5, MIN_QUALITY)
+        assert item.quality == MIN_QUALITY
 
-    def test_boundary_quality_50_is_valid(self):
-        item = Item("Normal", 5, 50)
-        assert item.quality == 50
+    def test_boundary_quality_max_is_valid(self):
+        item = Item("Normal", 5, MAX_QUALITY)
+        assert item.quality == MAX_QUALITY
 
 
 class TestAgedBrieValidation:
@@ -33,9 +34,9 @@ class TestAgedBrieValidation:
         with pytest.raises(ValueError, match="quality cannot be negative"):
             AgedBrie(5, -1)
 
-    def test_quality_exceeding_50_raises(self):
-        with pytest.raises(ValueError, match="quality cannot exceed 50"):
-            AgedBrie(5, 51)
+    def test_quality_exceeding_max_raises(self):
+        with pytest.raises(ValueError, match=f"quality cannot exceed {MAX_QUALITY}"):
+            AgedBrie(5, MAX_QUALITY + 1)
 
 
 class TestBackstagePassesValidation:
@@ -43,9 +44,9 @@ class TestBackstagePassesValidation:
         with pytest.raises(ValueError, match="quality cannot be negative"):
             BackstagePasses(5, -1)
 
-    def test_quality_exceeding_50_raises(self):
-        with pytest.raises(ValueError, match="quality cannot exceed 50"):
-            BackstagePasses(5, 51)
+    def test_quality_exceeding_max_raises(self):
+        with pytest.raises(ValueError, match=f"quality cannot exceed {MAX_QUALITY}"):
+            BackstagePasses(5, MAX_QUALITY + 1)
 
 
 class TestSulfurasValidation:
