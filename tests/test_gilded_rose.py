@@ -1,102 +1,35 @@
-import pytest
-from gilded_rose import Item, GildedRose
+from items import Item, AgedBrie, BackstagePasses, Sulfuras
+from gilded_rose import GildedRose
 
 
-def update(items):
-    GildedRose(items).update_quality()
-    return items
+class TestGildedRose:
+    def test_update_quality_calls_update_on_all_items(self):
+        items = [Item("a", 5, 10), AgedBrie(5, 10)]
+        GildedRose(items).update_quality()
+        assert items[0].quality == 9
+        assert items[1].quality == 11
 
+    def test_empty_list_does_not_raise(self):
+        GildedRose([]).update_quality()
 
-class TestItem:
-    def test_repr(self):
-        assert repr(Item("Normal Item", 5, 10)) == "Normal Item, 5, 10"
+    def test_all_item_types_updated_in_one_pass(self):
+        normal = Item("Normal", 5, 10)
+        brie = AgedBrie(5, 10)
+        passes = BackstagePasses(15, 10)
+        sulfuras = Sulfuras(5, 80)
+        GildedRose([normal, brie, passes, sulfuras]).update_quality()
+        assert normal.quality == 9
+        assert brie.quality == 11
+        assert passes.quality == 11
+        assert sulfuras.quality == 80
 
-
-class TestNormalItem:
-    def test_quality_decreases_by_1_before_sell_date(self):
-        item = update([Item("Normal Item", 5, 10)])[0]
-        assert item.sell_in == 4
-        assert item.quality == 9
-
-    def test_quality_does_not_go_below_zero(self):
-        item = update([Item("Normal Item", 5, 0)])[0]
-        assert item.sell_in == 4
-        assert item.quality == 0
-
-    def test_quality_degrades_twice_after_sell_date(self):
-        item = update([Item("Normal Item", 0, 10)])[0]
-        assert item.sell_in == -1
-        assert item.quality == 8
-
-    def test_quality_does_not_go_below_zero_after_sell_date(self):
-        item = update([Item("Normal Item", 0, 1)])[0]
-        assert item.sell_in == -1
-        assert item.quality == 0
-
-
-class TestSulfuras:
-    def test_sell_in_and_quality_never_change(self):
-        item = update([Item("Sulfuras, Hand of Ragnaros", 10, 80)])[0]
-        assert item.sell_in == 10
-        assert item.quality == 80
-
-    def test_quality_unchanged_when_past_sell_date(self):
-        item = update([Item("Sulfuras, Hand of Ragnaros", -1, 80)])[0]
-        assert item.sell_in == -1
-        assert item.quality == 80
-
-
-class TestAgedBrie:
-    def test_quality_increases_by_1_before_sell_date(self):
-        item = update([Item("Aged Brie", 5, 20)])[0]
-        assert item.sell_in == 4
-        assert item.quality == 21
-
-    def test_quality_capped_at_50(self):
-        item = update([Item("Aged Brie", 5, 50)])[0]
-        assert item.sell_in == 4
-        assert item.quality == 50
-
-    def test_quality_increases_by_2_after_sell_date(self):
-        item = update([Item("Aged Brie", 0, 20)])[0]
-        assert item.sell_in == -1
-        assert item.quality == 22
-
-    def test_quality_capped_at_50_after_sell_date(self):
-        item = update([Item("Aged Brie", 0, 50)])[0]
-        assert item.sell_in == -1
-        assert item.quality == 50
-
-
-class TestBackstagePasses:
-    NAME = "Backstage passes to a TAFKAL80ETC concert"
-
-    def test_quality_increases_by_1_when_more_than_10_days_left(self):
-        item = update([Item(self.NAME, 15, 20)])[0]
-        assert item.sell_in == 14
-        assert item.quality == 21
-
-    def test_quality_capped_at_50_when_far_from_concert(self):
-        item = update([Item(self.NAME, 15, 50)])[0]
-        assert item.sell_in == 14
-        assert item.quality == 50
-
-    def test_quality_increases_by_2_when_10_days_or_less(self):
-        item = update([Item(self.NAME, 10, 20)])[0]
-        assert item.sell_in == 9
-        assert item.quality == 22
-
-    def test_quality_increases_by_3_when_5_days_or_less(self):
-        item = update([Item(self.NAME, 5, 20)])[0]
-        assert item.sell_in == 4
-        assert item.quality == 23
-
-    def test_quality_capped_at_50_near_concert(self):
-        item = update([Item(self.NAME, 5, 49)])[0]
-        assert item.sell_in == 4
-        assert item.quality == 50
-
-    def test_quality_drops_to_zero_after_concert(self):
-        item = update([Item(self.NAME, 0, 20)])[0]
-        assert item.sell_in == -1
-        assert item.quality == 0
+    def test_multiple_days_simulation(self):
+        # 콘서트가 3일 후인 패스: +3씩 증가 후 콘서트 당일에 0
+        passes = BackstagePasses(3, 30)
+        gr = GildedRose([passes])
+        gr.update_quality()  # sell_in=2, quality=33
+        gr.update_quality()  # sell_in=1, quality=36
+        gr.update_quality()  # sell_in=0, quality=39
+        gr.update_quality()  # sell_in=-1, quality=0 (콘서트 종료)
+        assert passes.sell_in == -1
+        assert passes.quality == 0

@@ -1,20 +1,10 @@
-from item_updaters import wrap
+from items import Item, AgedBrie, BackstagePasses, Sulfuras
 
 
-class GildedRose(object):
+class GildedRose:
     def __init__(self, items):
         self.items = items
 
     def update_quality(self):
         for item in self.items:
-            wrap(item).update()
-
-
-class Item:
-    def __init__(self, name, sell_in, quality):
-        self.name = name
-        self.sell_in = sell_in
-        self.quality = quality
-
-    def __repr__(self):
-        return "%s, %s, %s" % (self.name, self.sell_in, self.quality)
+            item.update()
