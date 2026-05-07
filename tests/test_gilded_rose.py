@@ -33,3 +33,31 @@ class TestGildedRose:
         gr.update_quality()  # sell_in=-1, quality=0 (콘서트 종료)
         assert passes.sell_in == -1
         assert passes.quality == 0
+
+    def test_multiple_items_of_same_type_updated_independently(self):
+        a = Item("Sword", 5, 20)
+        b = Item("Shield", 3, 10)
+        GildedRose([a, b]).update_quality()
+        assert a.sell_in == 4
+        assert a.quality == 19
+        assert b.sell_in == 2
+        assert b.quality == 9
+
+    def test_multiple_updates_normal_item_degrades_correctly(self):
+        item = Item("Normal", 2, 10)
+        gr = GildedRose([item])
+        gr.update_quality()  # sell_in=1, quality=9
+        gr.update_quality()  # sell_in=0, quality=8
+        gr.update_quality()  # sell_in=-1, quality=6 (두 배 감소 시작)
+        gr.update_quality()  # sell_in=-2, quality=4
+        assert item.sell_in == -2
+        assert item.quality == 4
+
+    def test_multiple_updates_aged_brie_increases_then_doubles(self):
+        item = AgedBrie(1, 20)
+        gr = GildedRose([item])
+        gr.update_quality()  # sell_in=0, quality=21
+        gr.update_quality()  # sell_in=-1, quality=23 (두 배 증가 시작)
+        gr.update_quality()  # sell_in=-2, quality=25
+        assert item.sell_in == -2
+        assert item.quality == 25
